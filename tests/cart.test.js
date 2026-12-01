@@ -5,6 +5,7 @@ const {
   orderText,
   whatsappUrl,
   validate,
+  phoneDigits,
   rupees,
 } = require("../shared/cart.js");
 const { pack, shapes } = require("../shared/packs.js");
@@ -74,6 +75,10 @@ test("validation accepts Indian mobile formats and checks pincodes", () => {
     assert.deepEqual(validate({ ...ok, phone }), {}, phone);
   }
   assert.ok(validate({ ...ok, phone: "12345" }).phone);
+  // One digit too many must fail, not be cut down to the last 10 digits.
+  assert.ok(validate({ ...ok, phone: "98765432101" }).phone);
+  assert.equal(phoneDigits("+91 98765 43210"), "9876543210");
+  assert.equal(phoneDigits("98765432101"), "98765432101");
   assert.ok(validate({ ...ok, phone: "5876543210" }).phone);
   assert.ok(validate({ ...ok, phone: "9876543210", pincode: "8000" }).pincode);
   assert.ok(

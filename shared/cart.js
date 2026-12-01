@@ -67,15 +67,15 @@
   const whatsappUrl = (number, text) =>
     `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
+  // Accepts 98xxxxxxxx, +91 98xxx xxxxx and 098xxxxxxxx. Extra digits are kept so a mistyped number fails.
+  const phoneDigits = (raw) =>
+    (raw || "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+
   // Returns { field: message } for each invalid field; empty object means valid.
   function validate(c, pincodes) {
     const e = {};
     if (!c.name || c.name.trim().length < 2) e.name = "Enter your name";
-    // Accepts 98xxxxxxxx, +91 98xxx xxxxx and 098xxxxxxxx.
-    const digits = (c.phone || "")
-      .replace(/\D/g, "")
-      .replace(/^(91|0)(?=\d{10}$)/, "");
-    if (!/^[6-9]\d{9}$/.test(digits))
+    if (!/^[6-9]\d{9}$/.test(phoneDigits(c.phone)))
       e.phone = "Enter a 10-digit mobile number";
     if (!c.address || c.address.trim().length < 8)
       e.address = "Add house, street and landmark";
@@ -85,7 +85,7 @@
     return e;
   }
 
-  const core = { rupees, resolve, totals, orderText, whatsappUrl, validate };
+  const core = { rupees, resolve, totals, orderText, whatsappUrl, validate, phoneDigits };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = core;
     return;
@@ -379,7 +379,7 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(form));
-        data.phone = data.phone.replace(/\D/g, "").slice(-10);
+        data.phone = phoneDigits(data.phone);
         const errors = validate(data, shop.pincodes);
         form.querySelectorAll(".co-err").forEach((n) => n.remove());
         form
@@ -409,8 +409,8 @@
       host.innerHTML = `
         <div class="co-done">
           <div class="co-tick">${icon.check}</div>
-          <h1>Order placed</h1>
-          <p>Thanks, ${esc(customer.name.split(" ")[0])}. Order <b>${id}</b> for ${rupees(t.total)} will reach ${esc(customer.pincode)} ${esc(shop.eta || "soon")}.</p>
+          <h1 tabindex="-1">Order placed</h1>
+          <p>Thanks, ${esc(customer.name.trim().split(/\s+/)[0])}. Order <b>${id}</b> for ${rupees(t.total)} will reach ${esc(customer.pincode)} ${esc(shop.eta || "soon")}.</p>
           <p class="co-demo">This is a demo, so nothing will actually be delivered.</p>
           <a class="cart-checkout" href="index.html">Keep shopping</a>
           <a class="cart-wa" href="${wa}" target="_blank" rel="noopener">${icon.chat}<span>Send order details on WhatsApp</span></a>

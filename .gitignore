@@ -2,3 +2,12 @@ node_modules/
 .DS_Store
 .impeccable/
 screens/
+
+# AI agent files and archives stay local
+AGENTS.md
+CLAUDE.md
+.claude/
+.agents/
+.codex/
+skills-lock.json
+archive/

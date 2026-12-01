@@ -460,8 +460,9 @@ window.SHOP = {
     k.links = linksFor(k);
   });
 
+  // Highest tier the count reaches, whatever order `tiers` is listed in.
   shop.tierFor = (n) =>
-    shop.tiers.reduce((best, t) => (n >= t.min ? t : best), { min: 0, off: 0 });
+    shop.tiers.reduce((best, t) => (n >= t.min && t.min >= best.min ? t : best), { min: 0, off: 0 });
 
   // Turns a list of single ids into a cart product. Repeated ids are dropped.
   shop.makeKit = (ids) => {

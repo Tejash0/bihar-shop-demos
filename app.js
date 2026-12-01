@@ -8,9 +8,7 @@
   const byId = (id) => shop.products.find((p) => p.id === id);
   const off = (p) => (p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0);
   const icon = {
-    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-    check:
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    ...window.Shop.icon,
     drop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z"/></svg>',
     close: '<svg width="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     out: '<svg width="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
@@ -277,9 +275,7 @@
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
-    const phone = (d.phone || "")
-      .replace(/\D/g, "")
-      .replace(/^(91|0)(?=\d{10}$)/, "");
+    const phone = window.Shop.phoneDigits(d.phone);
     const bad = [];
     if (!d.type) bad.push("type");
     if (!d.qty) bad.push("qty");
